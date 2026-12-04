@@ -39,3 +39,11 @@ openbench runs verify <RUN_ID>
 openbench runs resume <RUN_ID>
 openbench runs compare <RUN_ID_1> <RUN_ID_2> --output results/comparison.md
 ```
+
+Preview how many model requests a run would make without calling a provider or writing cache, experiment, or report files:
+
+```bash
+openbench run --dataset datasets/reasoning/sample.jsonl --provider mock --model demo --repetitions 3 --dry-run
+```
+
+The total is the number of dataset items multiplied by repetitions. Cached answers are not looked up during a dry run, so a normal run can make fewer requests.

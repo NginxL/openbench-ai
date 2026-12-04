@@ -457,6 +457,11 @@ def build_parser() -> argparse.ArgumentParser:
         "options.repeat_count).",
     )
     run_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Load the dataset and print the planned request count without calling the model or writing files.",
+    )
+    run_parser.add_argument(
         "--seed",
         type=int,
         default=None,
@@ -1638,6 +1643,25 @@ def _handle_run(args: argparse.Namespace) -> int:
         ),
         max_retry_after_seconds=base_exec.max_retry_after_seconds,
     )
+
+    if getattr(args, "dry_run", False):
+        dataset = DatasetLoader.load(dataset_path)
+        repeat_count = profile.repeat_count if profile else 1
+        if getattr(args, "repetitions", None) is not None:
+            if args.repetitions < 1:
+                print("Error: --repetitions must be >= 1.", file=sys.stderr)
+                return 2
+            repeat_count = args.repetitions
+        item_count = len(dataset)
+        print("Dry run summary:")
+        print(f"Provider: {provider_name}")
+        print(f"Model: {model_name}")
+        print(f"Dataset: {dataset_path}")
+        print(f"Items: {item_count}")
+        print(f"Repetitions: {repeat_count}")
+        print(f"Total requests: {item_count * repeat_count}")
+        print("No model requests were made. Cached answers are not looked up, so the real number can be lower.")
+        return 0
 
     provider = _instantiate_provider_from_args_or_profile(
         provider_name=str(provider_name),
